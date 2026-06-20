@@ -23,10 +23,12 @@ func (customerHandler *CustomerHandler) RegisterRoute(engine *gin.Engine) {
 	group := engine.Group("/customers")
 	group.POST("", customerHandler.Create)
 	group.GET("/:id", customerHandler.FindById)
+	group.PUT("/:id", customerHandler.UpdateById)
+	group.DELETE("/:id", customerHandler.DeleteById)
 }
 
 func (customerHandler *CustomerHandler) Create(ctx *gin.Context) {
-	var request dto.CreateCustomerRequest
+	var request dto.UpsertCustomerRequest
 	if err := ctx.ShouldBindJSON(&request); err != nil {
 		ctx.JSON(http.StatusBadRequest, &dto.Response[any]{
 			Code:   http.StatusBadRequest,
@@ -52,4 +54,36 @@ func (customerHandler *CustomerHandler) FindById(ctx *gin.Context) {
 		return
 	}
 	dto.Ok(ctx, foundCustomer)
+}
+
+func (customerHandler *CustomerHandler) DeleteById(ctx *gin.Context) {
+	id, _ := uuid.Parse(ctx.Param("id"))
+
+	err := customerHandler.customerService.DeleteById(ctx, id)
+	if err != nil {
+		ToErrorResponse(ctx, err)
+		return
+	}
+	dto.OkNoData(ctx)
+}
+
+func (customerHandler *CustomerHandler) UpdateById(ctx *gin.Context) {
+	id, _ := uuid.Parse(ctx.Param("id"))
+	var request dto.UpsertCustomerRequest
+
+	if err := ctx.ShouldBindJSON(&request); err != nil {
+		ctx.JSON(http.StatusBadRequest, &dto.Response[any]{
+			Code:   http.StatusBadRequest,
+			Status: "Validation Failed",
+			Error:  err.Error(),
+		})
+		return
+	}
+
+	updatedCustomer, err := customerHandler.customerService.UpdateById(ctx, id, &request)
+	if err != nil {
+		ToErrorResponse(ctx, err)
+		return
+	}
+	dto.Ok(ctx, updatedCustomer)
 }

@@ -17,7 +17,7 @@ func NewCustomerService(customerRepository *repository.CustomerRepository) *Cust
 	return &CustomerService{customerRepository: customerRepository}
 }
 
-func (service CustomerService) Create(ctx *gin.Context, request *dto.CreateCustomerRequest) (*dto.CustomerResponse, error) {
+func (service CustomerService) Create(ctx *gin.Context, request *dto.UpsertCustomerRequest) (*dto.CustomerResponse, error) {
 	exists, err := service.customerRepository.IsCustomerExists(ctx, request.Email, request.NationalID, uuid.Nil)
 	if err != nil {
 		return nil, err
@@ -37,4 +37,23 @@ func (service CustomerService) FindById(ctx *gin.Context, id uuid.UUID) (*dto.Cu
 		return nil, apperror.NotFound("Customer with id: " + id.String() + " not found.")
 	}
 	return dto.ToCustomerResponse(foundCustomer), nil
+}
+
+func (service *CustomerService) DeleteById(ctx *gin.Context, id uuid.UUID) error {
+	_, err := service.FindById(ctx, id)
+	if err != nil {
+		return err
+	}
+	return service.customerRepository.DeleteById(ctx, id)
+}
+
+func (service *CustomerService) UpdateById(ctx *gin.Context, id uuid.UUID, request *dto.UpsertCustomerRequest) (*dto.CustomerResponse, error) {
+	_, err := service.FindById(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	customerModel := dto.ToCustomerModel(request)
+	customerModel.ID = id
+	updatedCustomer, err := service.customerRepository.Update(ctx, customerModel)
+	return dto.ToCustomerResponse(updatedCustomer), err
 }

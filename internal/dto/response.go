@@ -21,6 +21,13 @@ func Ok[T any](ctx *gin.Context, data *T) {
 	})
 }
 
+func OkNoData(ctx *gin.Context) {
+	ctx.JSON(http.StatusOK, Response[any]{
+		Code:   http.StatusOK,
+		Status: "SUCCESS",
+	})
+}
+
 func Created[T any](ctx *gin.Context, data *T) {
 	ctx.JSON(http.StatusCreated, Response[T]{
 		Code:   http.StatusCreated,

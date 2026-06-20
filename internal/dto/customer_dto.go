@@ -2,7 +2,7 @@ package dto
 
 import "go-customer-svc/internal/model"
 
-type CreateCustomerRequest struct {
+type UpsertCustomerRequest struct {
 	Name        string `json:"name" binding:"required,min=2,max=100"`
 	Email       string `json:"email" binding:"required,email"`
 	Phone       string `json:"phone" binding:"required"`
@@ -34,7 +34,7 @@ func ToCustomerResponse(customer *model.Customer) *CustomerResponse {
 	}
 }
 
-func ToCustomerModel(request *CreateCustomerRequest) *model.Customer {
+func ToCustomerModel(request *UpsertCustomerRequest) *model.Customer {
 	return &model.Customer{
 		Name:        request.Name,
 		Email:       request.Email,

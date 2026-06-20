@@ -42,3 +42,13 @@ func (repository *CustomerRepository) IsCustomerExists(ctx *gin.Context, email s
 	err := query.Count(&count).Error
 	return count > 0, err
 }
+
+func (repository *CustomerRepository) DeleteById(ctx *gin.Context, id uuid.UUID) error {
+	return repository.DB.WithContext(ctx).Delete(&model.Customer{}, id).Error
+}
+
+func (repository *CustomerRepository) Update(ctx *gin.Context, updatedCustomer *model.Customer) (*model.Customer, error) {
+	//var customer model.Customer
+	repository.DB.WithContext(ctx).Model(&updatedCustomer).Updates(updatedCustomer)
+	return updatedCustomer, nil
+}
