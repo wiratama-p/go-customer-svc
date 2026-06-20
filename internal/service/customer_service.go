@@ -1,0 +1,32 @@
+package service
+
+import (
+	"errors"
+	"go-customer-svc/internal/dto"
+	"go-customer-svc/internal/repository"
+
+	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
+)
+
+type CustomerService struct {
+	customerRepository *repository.CustomerRepository
+}
+
+func NewCustomerService(customerRepository *repository.CustomerRepository) *CustomerService {
+	return &CustomerService{customerRepository: customerRepository}
+}
+
+func (service CustomerService) Create(ctx *gin.Context, request *dto.CreateCustomerRequest) (*dto.CustomerResponse, error) {
+	exists, err := service.customerRepository.IsCustomerExists(ctx, request.Email, request.NationalID, uuid.Nil)
+	if err != nil {
+		return nil, err
+	}
+	if exists {
+		return nil, errors.New("customer with email: " + request.Email + "or national id: " + request.NationalID + " already exists")
+	}
+	customer := dto.ToCustomerModel(request)
+	createdCustomer, err := service.customerRepository.Create(ctx, customer)
+
+	return dto.ToCustomerResponse(createdCustomer), err
+}
