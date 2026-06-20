@@ -1,7 +1,7 @@
 package service
 
 import (
-	"errors"
+	"go-customer-svc/internal/apperror"
 	"go-customer-svc/internal/dto"
 	"go-customer-svc/internal/repository"
 
@@ -23,10 +23,18 @@ func (service CustomerService) Create(ctx *gin.Context, request *dto.CreateCusto
 		return nil, err
 	}
 	if exists {
-		return nil, errors.New("customer with email: " + request.Email + "or national id: " + request.NationalID + " already exists")
+		return nil, apperror.Conflict("customer with email: " + request.Email + " or national id: " + request.NationalID + " already exists")
 	}
 	customer := dto.ToCustomerModel(request)
 	createdCustomer, err := service.customerRepository.Create(ctx, customer)
 
-	return dto.ToCustomerResponse(createdCustomer), err
+	return dto.ToCustomerResponse(createdCustomer), nil
+}
+
+func (service CustomerService) FindById(ctx *gin.Context, id uuid.UUID) (*dto.CustomerResponse, error) {
+	foundCustomer, err := service.customerRepository.FindById(ctx, id)
+	if err != nil {
+		return nil, apperror.NotFound("Customer with id: " + id.String() + " not found.")
+	}
+	return dto.ToCustomerResponse(foundCustomer), nil
 }

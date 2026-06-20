@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 type CustomerHandler struct {
@@ -21,6 +22,7 @@ func NewCustomerHandler(customerService *service.CustomerService) *CustomerHandl
 func (customerHandler *CustomerHandler) RegisterRoute(engine *gin.Engine) {
 	group := engine.Group("/customers")
 	group.POST("", customerHandler.Create)
+	group.GET("/:id", customerHandler.FindById)
 }
 
 func (customerHandler *CustomerHandler) Create(ctx *gin.Context) {
@@ -35,16 +37,19 @@ func (customerHandler *CustomerHandler) Create(ctx *gin.Context) {
 	}
 	createdCustomer, err := customerHandler.customerService.Create(ctx, &request)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, &dto.Response[any]{
-			Code:   http.StatusInternalServerError,
-			Status: "Internal Server Error",
-			Error:  err.Error(),
-		})
+		ToErrorResponse(ctx, err)
 		return
 	}
-	ctx.JSON(http.StatusCreated, &dto.Response[dto.CustomerResponse]{
-		Code:   http.StatusCreated,
-		Status: "Success",
-		Data:   createdCustomer,
-	})
+	dto.Created(ctx, createdCustomer)
+}
+
+func (customerHandler *CustomerHandler) FindById(ctx *gin.Context) {
+	id, _ := uuid.Parse(ctx.Param("id"))
+
+	foundCustomer, err := customerHandler.customerService.FindById(ctx, id)
+	if err != nil {
+		ToErrorResponse(ctx, err)
+		return
+	}
+	dto.Ok(ctx, foundCustomer)
 }

@@ -23,6 +23,12 @@ func (repository *CustomerRepository) Create(ctx *gin.Context, customer *model.C
 	return customer, result.Error
 }
 
+func (repository *CustomerRepository) FindById(ctx *gin.Context, id uuid.UUID) (*model.Customer, error) {
+	var customer model.Customer
+	result := repository.DB.WithContext(ctx).First(&customer, id)
+	return &customer, result.Error
+}
+
 func (repository *CustomerRepository) IsCustomerExists(ctx *gin.Context, email string, nationalId string, excludedId uuid.UUID) (bool, error) {
 	var count int64
 	query := repository.DB.WithContext(ctx).
