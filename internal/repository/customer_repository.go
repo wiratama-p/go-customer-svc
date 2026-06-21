@@ -48,7 +48,6 @@ func (repository *CustomerRepository) DeleteById(ctx *gin.Context, id uuid.UUID)
 }
 
 func (repository *CustomerRepository) Update(ctx *gin.Context, updatedCustomer *model.Customer) (*model.Customer, error) {
-	//var customer model.Customer
 	repository.DB.WithContext(ctx).Model(&updatedCustomer).Updates(updatedCustomer)
 	return updatedCustomer, nil
 }
