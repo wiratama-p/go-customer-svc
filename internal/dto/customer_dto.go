@@ -12,8 +12,8 @@ type UpsertCustomerRequest struct {
 
 type CustomerResponse struct {
 	ID          string `json:"id"`
-	Name        string `json:"name" binding:"required,min=2,max=100"`
-	Email       string `json:"email" binding:"required,email"`
+	Name        string `json:"name"`
+	Email       string `json:"email"`
 	Phone       string `json:"phone"`
 	DateOfBirth string `json:"date_of_birth"`
 	NationalID  string `json:"national_id"`

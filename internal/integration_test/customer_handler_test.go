@@ -1,4 +1,4 @@
-package handler
+package integration_test
 
 import (
 	"bytes"

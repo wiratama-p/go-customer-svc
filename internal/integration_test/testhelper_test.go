@@ -1,8 +1,9 @@
-package handler
+package integration_test
 
 import (
 	"fmt"
 	"go-customer-svc/database"
+	"go-customer-svc/internal/handler"
 	"go-customer-svc/internal/repository"
 	"go-customer-svc/internal/service"
 	"log"
@@ -53,7 +54,7 @@ func buildRouter(db *gorm.DB) *gin.Engine {
 	engine := gin.New()
 	customerRepo := repository.NewCustomerRepository(db)
 	customerSvc := service.NewCustomerService(customerRepo)
-	customerHdl := NewCustomerHandler(customerSvc)
+	customerHdl := handler.NewCustomerHandler(customerSvc)
 	customerHdl.RegisterRoute(engine)
 	return engine
 }

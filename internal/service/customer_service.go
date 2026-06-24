@@ -26,7 +26,7 @@ func (service CustomerService) Create(ctx *gin.Context, request *dto.UpsertCusto
 		return nil, apperror.Conflict("customer with email: " + request.Email + " or national id: " + request.NationalID + " already exists")
 	}
 	customer := dto.ToCustomerModel(request)
-	createdCustomer, err := service.customerRepository.Create(ctx, customer)
+	createdCustomer, _ := service.customerRepository.Create(ctx, customer)
 
 	return dto.ToCustomerResponse(createdCustomer), nil
 }
